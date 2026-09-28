@@ -3,6 +3,7 @@ import logging
 from flask import Flask
 from werkzeug.middleware.proxy_fix import ProxyFix
 
+from app.features.health.routes import blueprint as health
 from app.shared.config import Settings, load_settings
 from app.shared.db import init_db
 from app.shared.http import register_http
@@ -21,4 +22,5 @@ def create_app(settings: Settings | None = None) -> Flask:
 
     init_db(app, settings.database_url)
     register_http(app)
+    app.register_blueprint(health, url_prefix="/api")
     return app
