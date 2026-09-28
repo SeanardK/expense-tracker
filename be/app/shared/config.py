@@ -7,6 +7,9 @@ from pydantic import BaseModel, Field, ValidationError, field_validator
 
 class Settings(BaseModel):
     database_url: str = Field(min_length=1)
+    jwt_secret: str = Field(min_length=32)
+    auth_rate_limit: int = Field(default=10, gt=0)
+    write_rate_limit: int = Field(default=30, gt=0)
     run_migrations: bool = False
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     trust_proxy: int = Field(default=0, ge=0)
