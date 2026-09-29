@@ -39,3 +39,7 @@ class LoginInput(Input):
     @classmethod
     def lower(cls, value: str) -> str:
         return value.strip().lower()
+
+
+class RefreshInput(Input):
+    refresh_token: StrictStr
