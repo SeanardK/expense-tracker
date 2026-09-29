@@ -5,7 +5,7 @@ from datetime import timedelta
 from functools import lru_cache
 
 import bcrypt
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -67,3 +67,32 @@ def issue_refresh_token(
         )
     )
     return token
+
+
+def revoke_family(db: Session, token: str) -> None:
+    family = db.scalar(select(RefreshToken.family_id).where(RefreshToken.token_hash == digest(token)))
+    if family is not None:
+        db.execute(
+            update(RefreshToken)
+            .where(RefreshToken.family_id == family, RefreshToken.revoked_at.is_(None))
+            .values(revoked_at=now())
+        )
+
+
+def rotate_refresh_token(db: Session, token: str) -> tuple[User, str]:
+    claimed = db.execute(
+        update(RefreshToken)
+        .where(
+            RefreshToken.token_hash == digest(token),
+            RefreshToken.revoked_at.is_(None),
+            RefreshToken.expires_at > now(),
+        )
+        .values(revoked_at=now())
+        .returning(RefreshToken.id, RefreshToken.user_id, RefreshToken.family_id)
+    ).first()
+    user = db.get(User, claimed.user_id) if claimed else None
+    if claimed is None or user is None:
+        revoke_family(db, token)
+        db.commit()
+        raise ApiError(401, "Your session has ended. Sign in again.")
+    return user, issue_refresh_token(db, user.id, claimed.family_id, claimed.id)

@@ -3,8 +3,14 @@ from typing import Any
 from flask import Blueprint, Response, current_app
 
 from app.features.auth.models import User
-from app.features.auth.schemas import LoginInput, RegisterInput
-from app.features.auth.service import create_user, issue_refresh_token, verify_credentials
+from app.features.auth.schemas import LoginInput, RefreshInput, RegisterInput
+from app.features.auth.service import (
+    create_user,
+    issue_refresh_token,
+    revoke_family,
+    rotate_refresh_token,
+    verify_credentials,
+)
 from app.shared.auth import current_user_id, sign_access_token
 from app.shared.clock import timestamp
 from app.shared.db import session
@@ -44,6 +50,24 @@ def login() -> Response:
     refresh_token = issue_refresh_token(db, user.id)
     db.commit()
     return ok("Signed in.", session_view(user, refresh_token))
+
+
+@blueprint.post("/refresh")
+def refresh() -> Response:
+    data = body(RefreshInput)
+    db = session()
+    user, refresh_token = rotate_refresh_token(db, data.refresh_token)
+    db.commit()
+    return ok("Session renewed.", session_view(user, refresh_token))
+
+
+@blueprint.post("/logout")
+def logout() -> Response:
+    data = body(RefreshInput)
+    db = session()
+    revoke_family(db, data.refresh_token)
+    db.commit()
+    return ok("Signed out.")
 
 
 @blueprint.get("/me")
