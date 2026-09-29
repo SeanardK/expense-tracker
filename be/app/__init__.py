@@ -4,6 +4,7 @@ from flask import Flask
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from app.features.auth.routes import blueprint as auth
+from app.features.categories.routes import blueprint as categories
 from app.features.health.routes import blueprint as health
 from app.shared.auth import register_guard
 from app.shared.config import Settings, load_settings
@@ -26,7 +27,7 @@ def create_app(settings: Settings | None = None) -> Flask:
     init_db(app, settings.database_url)
     register_http(app)
     register_guard(app)
-    for blueprint in (health, auth):
+    for blueprint in (health, auth, categories):
         app.register_blueprint(blueprint, url_prefix=f"/api{blueprint.url_prefix or ''}")
     register_limits(app, settings)
     return app
