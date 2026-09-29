@@ -1,0 +1,55 @@
+from typing import Any
+
+from flask import Blueprint, Response
+
+from app.features.categories.service import require_category
+from app.features.expenses.models import Expense
+from app.features.expenses.schemas import ExpenseInput
+from app.shared.auth import current_user_id
+from app.shared.clock import timestamp
+from app.shared.db import session
+from app.shared.fields import money
+from app.shared.http import ok
+from app.shared.ownership import owned
+from app.shared.validation import body
+
+blueprint = Blueprint("expenses", __name__, url_prefix="/expenses")
+
+missing = "That expense was not found."
+
+
+def expense_view(expense: Expense) -> dict[str, Any]:
+    return {
+        "id": expense.id,
+        "categoryId": expense.category_id,
+        "amount": money(expense.amount),
+        "date": expense.date.isoformat(),
+        "note": expense.note,
+        "createdAt": timestamp(expense.created_at),
+        "updatedAt": timestamp(expense.updated_at),
+    }
+
+
+@blueprint.post("")
+def create_expense() -> Response:
+    data = body(ExpenseInput)
+    db = session()
+    user_id = current_user_id()
+    require_category(db, data.category_id, user_id)
+    expense = Expense(
+        user_id=user_id,
+        category_id=data.category_id,
+        amount=data.amount,
+        date=data.date,
+        note=data.note,
+    )
+    db.add(expense)
+    db.commit()
+    db.refresh(expense)
+    return ok("Expense added.", expense_view(expense), status=201)
+
+
+@blueprint.get("/<int:record_id>")
+def read_expense(record_id: int) -> Response:
+    expense = owned(session(), Expense, record_id, current_user_id(), missing)
+    return ok("Expense found.", expense_view(expense))
