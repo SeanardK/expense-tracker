@@ -36,6 +36,20 @@ class ExpenseInput(Input):
     note: Note = None
 
 
+class ExpenseUpdate(Input):
+    category_id: StrictInt | None = None
+    amount: Money | None = None
+    date: Day | None = None
+    note: Note = None
+
+    @field_validator("amount", "date", mode="before")
+    @classmethod
+    def required_when_sent(cls, value: object) -> object:
+        if value is None:
+            raise ValueError("This cannot be empty.")
+        return value
+
+
 class ExpenseFilter(Input):
     start_date: Day | None = None
     end_date: Day | None = None

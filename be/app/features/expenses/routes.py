@@ -5,7 +5,7 @@ from sqlalchemy import ColumnElement, func, select
 
 from app.features.categories.service import require_category
 from app.features.expenses.models import Expense
-from app.features.expenses.schemas import ExpenseFilter, ExpenseInput
+from app.features.expenses.schemas import ExpenseFilter, ExpenseInput, ExpenseUpdate
 from app.shared.auth import current_user_id
 from app.shared.clock import timestamp
 from app.shared.db import session
@@ -80,3 +80,27 @@ def create_expense() -> Response:
 def read_expense(record_id: int) -> Response:
     expense = owned(session(), Expense, record_id, current_user_id(), missing)
     return ok("Expense found.", expense_view(expense))
+
+
+@blueprint.patch("/<int:record_id>")
+def update_expense(record_id: int) -> Response:
+    data = body(ExpenseUpdate)
+    db = session()
+    user_id = current_user_id()
+    expense = owned(db, Expense, record_id, user_id, missing)
+    changes = data.model_dump(exclude_unset=True)
+    if changes.get("category_id") is not None:
+        require_category(db, changes["category_id"], user_id)
+    for name, value in changes.items():
+        setattr(expense, name, value)
+    db.commit()
+    db.refresh(expense)
+    return ok("Expense updated.", expense_view(expense))
+
+
+@blueprint.delete("/<int:record_id>")
+def delete_expense(record_id: int) -> Response:
+    db = session()
+    db.delete(owned(db, Expense, record_id, current_user_id(), missing))
+    db.commit()
+    return ok("Expense deleted.")
