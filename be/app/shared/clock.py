@@ -7,3 +7,7 @@ def now() -> datetime:
 
 def timestamp(value: datetime) -> str:
     return value.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def current_month() -> str:
+    return now().strftime("%Y-%m")
