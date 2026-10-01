@@ -1,18 +1,9 @@
 from datetime import date
-from decimal import Decimal
 from typing import Annotated
 
-from pydantic import (
-    AfterValidator,
-    BeforeValidator,
-    Field,
-    StrictInt,
-    StrictStr,
-    ValidationInfo,
-    field_validator,
-)
+from pydantic import AfterValidator, Field, StrictInt, StrictStr, ValidationInfo, field_validator
 
-from app.shared.fields import parse_date, parse_money
+from app.shared.fields import Day, Money
 from app.shared.ownership import max_id
 from app.shared.validation import Input
 
@@ -24,8 +15,6 @@ def clean_note(value: str | None) -> str | None:
     return note or None
 
 
-Money = Annotated[Decimal, BeforeValidator(parse_money)]
-Day = Annotated[date, BeforeValidator(parse_date)]
 Note = Annotated[StrictStr | None, AfterValidator(clean_note)]
 
 
