@@ -1,0 +1,11 @@
+{
+  "bg": "#121413",
+  "raised": "#1b1e1c",
+  "line": "#2d312e",
+  "field": "#6f766f",
+  "ink": "#e9ece8",
+  "muted": "#9aa39b",
+  "accent": "#5cbd8d",
+  "onAccent": "#07170f",
+  "over": "#f08c7d"
+}
