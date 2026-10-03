@@ -15,6 +15,11 @@
       },
       "predictiveBackGestureEnabled": false
     },
-    "plugins": ["expo-secure-store", "@react-native-community/datetimepicker"]
+    "plugins": [
+      "expo-secure-store",
+      "@react-native-community/datetimepicker",
+      "expo-font",
+      "expo-asset"
+    ]
   }
 }
