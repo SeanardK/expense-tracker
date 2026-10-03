@@ -1,4 +1,9 @@
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+
 export type RootStackParams = {
+  Login: undefined;
+  Register: undefined;
   Tabs: undefined;
   ExpenseForm: { expenseId?: number } | undefined;
 };
@@ -11,8 +16,4 @@ export type TabParams = {
   Profile: undefined;
 };
 
-declare module '@react-navigation/native' {
-  interface Register {
-    RootParamList: RootStackParams;
-  }
-}
+export const useRootNavigation = () => useNavigation<NativeStackNavigationProp<RootStackParams>>();

@@ -6,3 +6,5 @@ jest.mock('expo-secure-store', () => {
     deleteItemAsync: jest.fn(async (key) => void values.delete(key)),
   };
 });
+
+jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
