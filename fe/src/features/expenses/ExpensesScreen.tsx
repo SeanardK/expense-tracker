@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { RefreshControl, SectionList, Text, View } from 'react-native';
 import { useCategories } from '@/shared/categories';
 import { rupiah } from '@/shared/format';
+import { useRootNavigation } from '@/shared/navigation/types';
 import { colors } from '@/shared/theme';
 import { Screen } from '@/shared/ui/Screen';
 import { Status } from '@/shared/ui/Status';
@@ -11,6 +12,7 @@ import { Filters, initialFilter } from './Filters';
 import { groupByDay } from './group';
 
 export function ExpensesScreen() {
+  const navigation = useRootNavigation();
   const [filter, setFilter] = useState(initialFilter);
   const categories = useCategories();
   const list = useExpenseList(filter, filter.endDate >= filter.startDate);
@@ -62,7 +64,11 @@ export function ExpensesScreen() {
           </View>
         )}
         renderItem={({ item }) => (
-          <ExpenseRow expense={item} category={item.categoryId ? byId.get(item.categoryId) : undefined} />
+          <ExpenseRow
+            expense={item}
+            category={item.categoryId ? byId.get(item.categoryId) : undefined}
+            onPress={() => navigation.navigate('ExpenseForm', { expenseId: item.id })}
+          />
         )}
         ListEmptyComponent={
           list.isPending ? (
