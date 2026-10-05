@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { request } from '@/shared/api';
 
 export interface Expense {
@@ -30,5 +30,32 @@ export function useCreateExpense() {
     mutationFn: async (draft: ExpenseDraft) =>
       (await request<Expense>('/expenses', { method: 'POST', body: draft })).data,
     onSuccess: refresh,
+  });
+}
+
+export interface ExpenseMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalAmount: string;
+}
+
+export interface ExpenseQuery {
+  startDate: string;
+  endDate: string;
+  categoryId: number | null;
+}
+
+export function useExpenseList({ startDate, endDate, categoryId }: ExpenseQuery, enabled: boolean) {
+  return useInfiniteQuery({
+    queryKey: ['expenses', startDate, endDate, categoryId],
+    enabled,
+    initialPageParam: 1,
+    queryFn: async ({ pageParam }) => {
+      const query = { startDate, endDate, categoryId: categoryId ?? undefined, page: pageParam };
+      const { data, meta } = await request<Expense[]>('/expenses', { query });
+      return { data, meta: meta as unknown as ExpenseMeta };
+    },
+    getNextPageParam: ({ meta }) => (meta.page * meta.limit < meta.total ? meta.page + 1 : undefined),
   });
 }
