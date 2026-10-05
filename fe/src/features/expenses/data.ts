@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { request } from '@/shared/api';
 
 export interface Expense {
@@ -57,5 +57,33 @@ export function useExpenseList({ startDate, endDate, categoryId }: ExpenseQuery,
       return { data, meta: meta as unknown as ExpenseMeta };
     },
     getNextPageParam: ({ meta }) => (meta.page * meta.limit < meta.total ? meta.page + 1 : undefined),
+  });
+}
+
+export function useExpense(id: number | undefined) {
+  return useQuery({
+    queryKey: ['expense', id],
+    enabled: id !== undefined,
+    queryFn: async () => (await request<Expense>(`/expenses/${id}`)).data,
+  });
+}
+
+export function useUpdateExpense() {
+  const refresh = useRefreshSpending();
+  return useMutation({
+    mutationFn: async ({ id, draft }: { id: number; draft: ExpenseDraft }) =>
+      (await request<Expense>(`/expenses/${id}`, { method: 'PATCH', body: draft })).data,
+    onSuccess: refresh,
+  });
+}
+
+export function useDeleteExpense() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => request<null>(`/expenses/${id}`, { method: 'DELETE' }),
+    onSuccess: async (_, id) => {
+      client.removeQueries({ queryKey: ['expense', id] });
+      await Promise.all(['expenses', 'summary'].map((key) => client.invalidateQueries({ queryKey: [key] })));
+    },
   });
 }
