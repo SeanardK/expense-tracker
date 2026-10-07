@@ -3,6 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { View } from 'react-native';
 import { LoginScreen } from '@/features/auth/LoginScreen';
 import { RegisterScreen } from '@/features/auth/RegisterScreen';
+import { BudgetFormScreen } from '@/features/budgets/BudgetFormScreen';
 import { ExpenseFormScreen } from '@/features/expenses/ExpenseFormScreen';
 import { colors } from '@/shared/theme';
 import { Status } from '@/shared/ui/Status';
@@ -39,6 +40,7 @@ export function RootNavigator() {
           <>
             <Stack.Screen name="Tabs" component={Tabs} />
             <Stack.Screen name="ExpenseForm" component={ExpenseFormScreen} options={{ presentation: 'modal' }} />
+            <Stack.Screen name="BudgetForm" component={BudgetFormScreen} options={{ presentation: 'modal' }} />
           </>
         ) : (
           <>

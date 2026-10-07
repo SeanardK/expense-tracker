@@ -6,6 +6,7 @@ export type RootStackParams = {
   Register: undefined;
   Tabs: undefined;
   ExpenseForm: { expenseId?: number } | undefined;
+  BudgetForm: { month: string; budgetId?: number };
 };
 
 export type TabParams = {
