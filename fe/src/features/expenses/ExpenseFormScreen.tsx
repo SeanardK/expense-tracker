@@ -1,10 +1,10 @@
 import { useRoute, type RouteProp } from '@react-navigation/native';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
+import { confirmDelete } from '@/shared/confirm';
 import { useRootNavigation, type RootStackParams } from '@/shared/navigation/types';
-import { colors } from '@/shared/theme';
 import { Button } from '@/shared/ui/Button';
+import { CloseButton } from '@/shared/ui/CloseButton';
 import { ErrorText } from '@/shared/ui/ErrorText';
-import { Icon } from '@/shared/ui/Icon';
 import { Screen } from '@/shared/ui/Screen';
 import { Status } from '@/shared/ui/Status';
 import { useCreateExpense, useDeleteExpense, useExpense, useUpdateExpense } from './data';
@@ -20,12 +20,6 @@ export function ExpenseFormScreen() {
   const editing = expenseId !== undefined;
   const save = editing ? update : create;
   const close = () => navigation.goBack();
-
-  const confirmDelete = (id: number) =>
-    Alert.alert('Delete this expense?', 'This cannot be undone.', [
-      { text: 'Keep it', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => remove.mutate(id, { onSuccess: close }) },
-    ]);
 
   const body = () => {
     if (editing && !expense.data) {
@@ -55,7 +49,11 @@ export function ExpenseFormScreen() {
               variant="danger"
               icon="trash-can-outline"
               disabled={remove.isPending}
-              onPress={() => confirmDelete(expenseId)}
+              onPress={() =>
+                confirmDelete('Delete this expense?', 'This cannot be undone.', () =>
+                  remove.mutate(expenseId, { onSuccess: close }),
+                )
+              }
             />
             <ErrorText message={remove.error?.message} />
           </View>
@@ -67,16 +65,7 @@ export function ExpenseFormScreen() {
   return (
     <Screen
       title={editing ? 'Edit expense' : 'New expense'}
-      right={
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Close"
-          onPress={close}
-          className="h-12 w-12 items-center justify-center"
-        >
-          <Icon name="close" size={22} color={colors.ink} />
-        </Pressable>
-      }
+      right={<CloseButton onPress={close} />}
     >
       <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         {body()}

@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { View } from 'react-native';
 import { ApiError } from '@/shared/api';
 import { useCategories } from '@/shared/categories';
-import { amountToTyped, apiAmount, toIsoDate, typedAmount } from '@/shared/format';
-import { colors } from '@/shared/theme';
+import { amountToTyped, apiAmount, toIsoDate } from '@/shared/format';
+import { AmountField } from '@/shared/ui/AmountField';
 import { Button } from '@/shared/ui/Button';
 import { CategoryPicker } from '@/shared/ui/CategoryPicker';
 import { DateField } from '@/shared/ui/DateField';
@@ -44,26 +44,7 @@ export function ExpenseForm({ initial, pending, error, onSubmit }: ExpenseFormPr
 
   return (
     <View className="px-4 pb-6">
-      <View className="mb-4">
-        <Text className="mb-1.5 text-[13px] text-muted">Amount</Text>
-        <View
-          className={`min-h-[72px] flex-row items-center rounded border px-3 ${fields.amount ? 'border-over' : 'border-field'}`}
-        >
-          <Text className="mr-2 text-[28px] font-semibold text-muted">Rp</Text>
-          <TextInput
-            accessibilityLabel="Amount in rupiah"
-            accessibilityHint={fields.amount}
-            value={amount}
-            onChangeText={(text) => setAmount(typedAmount(text))}
-            keyboardType="decimal-pad"
-            placeholder="0"
-            placeholderTextColor={colors.muted}
-            autoFocus={!initial}
-            className="flex-1 text-[32px] font-semibold text-ink"
-          />
-        </View>
-        <ErrorText message={fields.amount} />
-      </View>
+      <AmountField label="Amount" value={amount} error={fields.amount} autoFocus={!initial} onChange={setAmount} />
 
       <CategoryPicker
         categories={categories.data}
